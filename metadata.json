@@ -1,0 +1,10 @@
+{
+  "uuid": "hijri@pakistan-hijri",
+  "name": "Hijri Calendar",
+  "description": "Pakistan's sighted Hijri date and prayer times in the GNOME clock menu calendar, with an optional top-bar prayer indicator. Powered by hijri-api.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "settings-schema": "org.gnome.shell.extensions.hijri",
+  "gettext-domain": "hijri",
+  "url": "https://github.com/pakistan-hijri/hijri-gnome",
+  "version-name": "0.1.0"
+}

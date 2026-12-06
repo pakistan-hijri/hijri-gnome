@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="hijri">
+  <schema id="org.gnome.shell.extensions.hijri"
+          path="/org/gnome/shell/extensions/hijri/">
+
+    <key name="city" type="s">
+      <default>'karachi'</default>
+      <summary>City</summary>
+      <description>
+        City identifier from hijri-api. Unknown values fall back to Karachi.
+      </description>
+    </key>
+
+    <key name="profile" type="s">
+      <default>'sunni_hanafi'</default>
+      <summary>Prayer profile</summary>
+      <description>
+        Prayer calculation profile published by hijri-api: sunni_hanafi,
+        sunni_asr1, or shia_jafari.
+      </description>
+    </key>
+
+    <key name="convention" type="s">
+      <default>'after-maghrib'</default>
+      <summary>Day-boundary convention</summary>
+      <description>
+        Whether the Islamic day advances at Maghrib (after-maghrib) or at
+        midnight (midnight).
+      </description>
+    </key>
+
+    <key name="time-format" type="s">
+      <default>'12h'</default>
+      <summary>Time format</summary>
+      <description>12-hour or 24-hour display for prayer times.</description>
+    </key>
+
+    <key name="api-base-url" type="s">
+      <default>'https://pakistan-hijri.github.io/hijri-api'</default>
+      <summary>Data source base URL</summary>
+      <description>Base URL for the hijri-api static data.</description>
+    </key>
+
+    <key name="calendar-enabled" type="b">
+      <default>true</default>
+      <summary>Annotate the clock calendar</summary>
+      <description>
+        Show the Hijri month in the clock-menu header and a Hijri day number in
+        each calendar cell.
+      </description>
+    </key>
+
+    <key name="details-row-enabled" type="b">
+      <default>true</default>
+      <summary>Show the Hijri details row</summary>
+      <description>
+        Show today's Hijri date, confidence, and Ramadan Sehri/Iftar in the
+        clock menu.
+      </description>
+    </key>
+
+    <key name="panel-enabled" type="b">
+      <default>false</default>
+      <summary>Show the top-bar indicator</summary>
+      <description>Show the Hijri date and next prayer in the top bar.</description>
+    </key>
+
+    <key name="panel-box" type="s">
+      <default>'right'</default>
+      <summary>Panel box</summary>
+      <description>Panel box for the indicator: left, center, or right.</description>
+    </key>
+
+    <key name="panel-position" type="i">
+      <default>0</default>
+      <summary>Panel position</summary>
+      <description>Index of the indicator within the chosen panel box.</description>
+    </key>
+
+    <key name="panel-content" type="s">
+      <default>'next'</default>
+      <summary>Indicator content</summary>
+      <description>
+        What the indicator shows: date, next prayer, or both.
+      </description>
+    </key>
+
+    <key name="panel-show-icon" type="b">
+      <default>true</default>
+      <summary>Show the indicator icon</summary>
+      <description>Show a calendar icon before the indicator text.</description>
+    </key>
+
+    <key name="panel-countdown" type="b">
+      <default>true</default>
+      <summary>Show the countdown</summary>
+      <description>
+        Append a countdown to the next prayer when it is less than twelve hours
+        away.
+      </description>
+    </key>
+  </schema>
+</schemalist>
