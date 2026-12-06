@@ -1,0 +1,37 @@
+{
+  "name": "hijri-gnome",
+  "version": "0.1.0",
+  "description": "Pakistan's sighted Hijri date and prayer times in the GNOME clock menu calendar.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Muhammad Shaheer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pakistan-hijri/hijri-gnome.git"
+  },
+  "homepage": "https://github.com/pakistan-hijri/hijri-gnome#readme",
+  "bugs": {
+    "url": "https://github.com/pakistan-hijri/hijri-gnome/issues"
+  },
+  "scripts": {
+    "lint": "eslint --no-error-on-unmatched-pattern . && prettier --check .",
+    "lint:js": "eslint --no-error-on-unmatched-pattern .",
+    "format": "prettier --write .",
+    "test": "node --test test/",
+    "test:watch": "node --test --watch test/",
+    "schema": "glib-compile-schemas schemas/",
+    "schema:check": "glib-compile-schemas --strict --dry-run schemas/",
+    "smoke": "bash scripts/smoke.sh",
+    "pack": "bash scripts/pack.sh",
+    "check": "npm run lint:js && npm run schema:check && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "prettier": "^3.6.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

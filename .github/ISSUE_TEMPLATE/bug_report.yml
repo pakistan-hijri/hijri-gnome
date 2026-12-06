@@ -1,0 +1,49 @@
+name: Bug report
+description: Report something that is broken or wrong in the extension
+title: '[bug]: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For **wrong dates or prayer times**, include the city,
+        profile, and confidence level shown — the underlying data lives in
+        `pakistan-hijri/hijri-api`. If the extension *displays* correct data
+        incorrectly, that is a bug here.
+  - type: input
+    id: version
+    attributes:
+      label: Extension version or commit
+      description: From the Extensions app, or the commit you built from.
+    validations:
+      required: true
+  - type: input
+    id: shell
+    attributes:
+      label: GNOME Shell version
+      description: Output of `gnome-shell --version`.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened
+      description: Steps to reproduce, plus the city/profile and any settings involved.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: |
+        Journal output from the shell, redacted of anything personal:
+        `journalctl --user -b -g hijri` or `journalctl -b -g hijri`.
+      render: shell
+    validations:
+      required: false
