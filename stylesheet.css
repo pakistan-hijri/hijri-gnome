@@ -1,0 +1,80 @@
+/*
+ * Layout only. Colours are inherited from the GNOME Shell theme so the
+ * extension follows light, dark, and the user's accent without hard-coding
+ * values. Secondary text uses actor opacity set in code, not raw colours.
+ */
+
+/* Calendar day cells ------------------------------------------------------------------ */
+
+.hijri-cell {
+    /* The shell fixes cells at 3em; two stacked lines need a little more room. */
+    height: 3.5em;
+    width: 3em;
+}
+
+.hijri-cell .hijri-cell-day {
+    font-size: 0.62em;
+    font-weight: normal;
+    text-align: center;
+}
+
+/* Add a hair of separation only when a Hijri number is present. */
+.hijri-cell.hijri-cell-covered {
+    spacing: 0;
+}
+
+/* Clock-menu details row -------------------------------------------------------------- */
+
+/* `.events-button` gives the row the shell's native card background, radius, and
+ * padding so it matches the events, clocks, and weather sections. */
+.hijri-details-button {
+    spacing: 4px;
+}
+
+.hijri-details-header {
+    spacing: 12px;
+}
+
+.hijri-details-title {
+    font-weight: bold;
+}
+
+.hijri-details-date {
+    font-weight: bold;
+}
+
+.hijri-details-urdu {
+    font-size: 0.95em;
+}
+
+.hijri-details-meta {
+    font-size: 0.92em;
+}
+
+.hijri-details-notice {
+    font-size: 0.9em;
+}
+
+/* Panel indicator --------------------------------------------------------------------- */
+
+.hijri-panel-box {
+    spacing: 6px;
+}
+
+.hijri-panel-label {
+    font-feature-settings: 'tnum';
+}
+
+/* Panel menu -------------------------------------------------------------------------- */
+
+.hijri-menu-header {
+    font-weight: bold;
+}
+
+.hijri-menu-row {
+    spacing: 12px;
+}
+
+.hijri-menu-next {
+    font-weight: bold;
+}
