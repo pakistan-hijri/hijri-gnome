@@ -33,6 +33,17 @@ export function gregorianYear(date) {
     return dateParts(date)[0];
 }
 
+/**
+ * Format a JavaScript `Date` as a `YYYY-MM-DD` string in the machine's local
+ * timezone. Used for shell calendar cells, whose `Date` objects are local.
+ */
+export function localIsoDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
 /** Gregorian month (1-12) of a `YYYY-MM-DD` date. */
 export function gregorianMonth(date) {
     return dateParts(date)[1];

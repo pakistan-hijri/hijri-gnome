@@ -1,26 +1,10 @@
-/**
- * Decorate the GNOME Shell clock-menu calendar in place: a Hijri header line
- * and a Hijri day number in each Gregorian cell.
- *
- * The shell builds a grid of `St.Button` cells, each with a `Clutter.Text`
- * label and a `_date`. We wrap that label in a vertical box with a second,
- * smaller label and re-apply after the shell rebuilds its cells. Nothing is
- * replaced, so event highlighting, keyboard navigation, and theming are intact.
- */
+/** Decorate the GNOME Shell calendar's existing header and day labels. */
 import Clutter from 'gi://Clutter';
-import Pango from 'gi://Pango';
-import St from 'gi://St';
+
+import { InjectionManager } from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import { buildHijriMonth, calendarYearsForMonth, hijriHeaderLabel } from '../domain/calendar.js';
-import { gregorianMonth, gregorianYear } from '../domain/date.js';
-
-/** ISO date for a shell cell Date, in local time, matching the grid. */
-function cellDate(date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
+import { gregorianMonth, gregorianYear, localIsoDate } from '../domain/date.js';
 
 /** Escape the few characters Pango markup treats specially. */
 function escapeMarkup(text) {
@@ -41,17 +25,43 @@ export class CalendarPatch {
         this._now = now;
         this._onMonthChange = onMonthChange;
         this._plan = null;
+        this._originalDayLabels = new WeakMap();
         this._baseLabel = '';
         this._visibleMonth = null;
         this._generation = 0;
         this._destroyed = false;
-        this._origUpdate = calendar._update;
-        this._origRebuild = calendar._rebuildCalendar;
+        this._injections = new InjectionManager();
+        this._originalClip = calendar.clip_to_allocation;
 
-        if (typeof this._origUpdate === 'function')
-            calendar._update = (...args) => this._onUpdate(...args);
-        if (typeof this._origRebuild === 'function')
-            calendar._rebuildCalendar = (...args) => this._onRebuild(...args);
+        // Month animations can translate day buttons beyond the grid's edges.
+        calendar.clip_to_allocation = true;
+
+        const patch = this;
+        if (typeof calendar._update === 'function') {
+            this._injections.overrideMethod(
+                calendar,
+                '_update',
+                (original) =>
+                    function (...args) {
+                        const result = original.apply(this, args);
+                        patch._onUpdate();
+                        return result;
+                    },
+            );
+        }
+
+        if (typeof calendar._rebuildCalendar === 'function') {
+            this._injections.overrideMethod(
+                calendar,
+                '_rebuildCalendar',
+                (original) =>
+                    function (...args) {
+                        const result = original.apply(this, args);
+                        patch._apply();
+                        return result;
+                    },
+            );
+        }
 
         this.refresh();
     }
@@ -92,21 +102,13 @@ export class CalendarPatch {
 
     _visibleDate() {
         const selected = this._calendar._selectedDate;
-        return cellDate(selected instanceof Date ? selected : this._now());
+        return localIsoDate(selected instanceof Date ? selected : this._now());
     }
 
-    _onUpdate(...args) {
-        const result = this._origUpdate?.apply(this._calendar, args);
+    _onUpdate() {
         this._captureBaseLabel();
         this._maybeRefreshForMonth();
         this._apply();
-        return result;
-    }
-
-    _onRebuild(...args) {
-        const result = this._origRebuild?.apply(this._calendar, args);
-        this._apply();
-        return result;
     }
 
     _captureBaseLabel() {
@@ -127,9 +129,11 @@ export class CalendarPatch {
         const calendar = this._calendar;
         if (!Array.isArray(calendar._buttons) || this._plan === null) return;
 
+        // The grid maps before its buttons. Prepare their layout while the menu
+        // is hidden and let St style the attached labels when they map.
         for (const button of calendar._buttons) {
             if (!(button._date instanceof Date)) continue;
-            const entry = this._plan.days.get(cellDate(button._date));
+            const entry = this._plan.days.get(localIsoDate(button._date));
             this._decorateCell(button, entry);
         }
 
@@ -137,42 +141,29 @@ export class CalendarPatch {
     }
 
     _decorateCell(button, entry) {
-        if (button._hijriBox === undefined) {
-            const original = button.get_child();
-            if (original === null) return;
-
-            const box = new St.BoxLayout({
-                orientation: Clutter.Orientation.VERTICAL,
-                x_align: Clutter.ActorAlign.CENTER,
-                y_align: Clutter.ActorAlign.CENTER,
-            });
-            original.get_parent()?.remove_child(original);
-            box.add_child(original);
-
-            const hijriLabel = new St.Label({
-                style_class: 'hijri-cell-day',
-                x_align: Clutter.ActorAlign.CENTER,
-            });
-            hijriLabel.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
-            box.add_child(hijriLabel);
-
-            button.set_child(box);
-            button.add_style_class_name('hijri-cell');
-            button._hijriBox = box;
-            button._hijriOriginal = original;
-            button._hijriLabel = hijriLabel;
-        }
-
-        const label = button._hijriLabel;
+        const label = button.get_child();
+        if (!(label instanceof Clutter.Text)) return;
         if (entry === undefined) {
-            label.text = '';
-            label.visible = false;
-            button.remove_style_class_name('hijri-cell-covered');
-        } else {
-            label.text = String(entry.day);
-            label.visible = true;
-            button.add_style_class_name('hijri-cell-covered');
+            this._restoreCell(label);
+            return;
         }
+
+        if (!this._originalDayLabels.has(label)) {
+            if (label.use_markup) return;
+            this._originalDayLabels.set(label, label.text);
+        }
+        const gregorian = this._originalDayLabels.get(label);
+        // St.Button applies theme colours and fonts to its direct text child.
+        label.set_markup(
+            `${escapeMarkup(gregorian)}\n<span size="65%" weight="normal">${entry.day}</span>`,
+        );
+    }
+
+    _restoreCell(label) {
+        if (!this._originalDayLabels.has(label)) return;
+        label.use_markup = false;
+        label.text = this._originalDayLabels.get(label);
+        this._originalDayLabels.delete(label);
     }
 
     _applyHeader() {
@@ -200,22 +191,12 @@ export class CalendarPatch {
     destroy() {
         this._destroyed = true;
         const calendar = this._calendar;
-        if (typeof this._origUpdate === 'function') calendar._update = this._origUpdate;
-        if (typeof this._origRebuild === 'function') calendar._rebuildCalendar = this._origRebuild;
 
-        for (const button of calendar._buttons ?? []) {
-            if (button._hijriBox === undefined) continue;
-            const original = button._hijriOriginal;
-            if (original !== null && original !== undefined) {
-                original.get_parent()?.remove_child(original);
-                button.set_child(original);
-            }
-            button.remove_style_class_name('hijri-cell');
-            button.remove_style_class_name('hijri-cell-covered');
-            button._hijriBox = undefined;
-            button._hijriLabel = undefined;
-            button._hijriOriginal = undefined;
-        }
+        calendar.clip_to_allocation = this._originalClip;
+        this._injections.clear();
+        this._injections = null;
+
+        for (const button of calendar._buttons ?? []) this._restoreCell(button.get_child());
 
         if (calendar._monthLabel !== undefined)
             calendar._monthLabel.text = String(calendar._monthLabel.text).split('\n')[0];

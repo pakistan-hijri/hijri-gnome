@@ -4,25 +4,6 @@
  * values. Secondary text uses actor opacity set in code, not raw colours.
  */
 
-/* Calendar day cells ------------------------------------------------------------------ */
-
-.hijri-cell {
-    /* The shell fixes cells at 3em; two stacked lines need a little more room. */
-    height: 3.5em;
-    width: 3em;
-}
-
-.hijri-cell .hijri-cell-day {
-    font-size: 0.62em;
-    font-weight: normal;
-    text-align: center;
-}
-
-/* Add a hair of separation only when a Hijri number is present. */
-.hijri-cell.hijri-cell-covered {
-    spacing: 0;
-}
-
 /* Clock-menu details row -------------------------------------------------------------- */
 
 /* `.events-button` gives the row the shell's native card background, radius, and
