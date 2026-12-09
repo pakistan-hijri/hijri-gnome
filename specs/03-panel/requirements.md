@@ -2,17 +2,17 @@
 
 ## 1. Purpose
 
-Add an optional top-bar indicator showing the Hijri date and the next prayer
+Add an optional top-bar indicator showing the Hijri date and prayer status
 with a countdown. It must be independent of the clock: users choose the panel
 box (left, centre, right) and the position, and whether it shows the date, the
-next prayer, or both.
+current prayer, next prayer, or a combination.
 
 ## 2. Scope
 
 **In scope**
 
 - A `PanelMenu.Button` with a configurable label.
-- Next-prayer resolution with the Maghrib rollover and Ramadan labels.
+- Current- and next-prayer resolution from published civil-day timetables.
 - Per-minute countdown refresh.
 - A dropdown menu with today's prayer list and quick actions.
 - Placement controls in settings.
@@ -38,15 +38,20 @@ Requirement IDs use `PAN-<AREA>-<n>`.
 
 ### 3.2 Content
 
-- **PAN-CNT-1** — The user SHALL choose the content: Hijri date, next prayer
-  with countdown, or both.
+- **PAN-CNT-1** — The user SHALL choose current and next prayer, current
+  prayer, next prayer, Hijri date, or Hijri date and next prayer. Current and
+  next prayer SHALL be the default for an unset preference.
 - **PAN-CNT-2** — With "next prayer", the label SHALL read like `Maghrib 5:45 PM`
   and, when enabled, append a countdown `· 1h 26m`.
 - **PAN-CNT-3** — With "Hijri date", the label SHALL show the Hijri day and month
   short form, e.g. `2 Jumada II`.
 - **PAN-CNT-4** — An optional icon SHALL be shown before the text.
-- **PAN-CNT-5** — During Ramadan, Fajr SHALL be labelled Sehri and Maghrib
-  Iftar in both the label and the menu.
+- **PAN-CNT-5** — During Ramadan the menu SHALL show Sehri and Iftar separately
+  with their published offsets. Prayer status SHALL use the published prayer
+  times.
+- **PAN-CNT-6** — The current slot SHALL advance at the published start time.
+  From sunrise until Dhuhr, the indicator SHALL show “Between prayers” when
+  current prayer is selected. Sunrise SHALL be skipped as a next prayer.
 
 ### 3.3 Countdown
 
@@ -58,9 +63,10 @@ Requirement IDs use `PAN-<AREA>-<n>`.
 
 ### 3.4 Menu
 
-- **PAN-MNU-1** — Clicking the indicator SHALL open a menu listing today's six
-  prayer times, the Hijri date, and the active city and profile.
-- **PAN-MNU-2** — The menu SHALL mark the next prayer.
+- **PAN-MNU-1** — Clicking the indicator SHALL open a menu listing today's
+  prayer times and sunrise, the Hijri date, and the active city and profile.
+- **PAN-MNU-2** — The menu SHALL show current and next prayer status and mark
+  matching rows in today's schedule.
 - **PAN-MNU-3** — The menu SHALL offer "Open Preferences".
 - **PAN-MNU-4** — The menu SHALL be keyboard navigable via the shell's
   `PopupMenu` infrastructure.
@@ -69,8 +75,10 @@ Requirement IDs use `PAN-<AREA>-<n>`.
 
 - **PAN-ROL-1** — The displayed Hijri date in the label SHALL use the configured
   convention (after-Maghrib default).
-- **PAN-ROL-2** — The next-prayer calculation SHALL be independent of the
-  convention: it is the next instant after `now`, always.
+- **PAN-ROL-2** — Prayer status SHALL use the civil-day timetable independently
+  of the Hijri rollover convention. Before Fajr, the current slot SHALL use the
+  previous published Isha when available. After Isha, the next prayer SHALL
+  use the following civil day's Fajr when available.
 
 ## 4. Non-functional requirements
 

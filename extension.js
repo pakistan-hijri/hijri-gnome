@@ -17,7 +17,7 @@ import { EventsDateHijri } from './src/ui/eventsDateHijri.js';
 import { PanelIndicator, addIndicator, removeIndicator } from './src/ui/panelIndicator.js';
 import { cacheDirectory } from './src/config/paths.js';
 
-const REFRESH_SECONDS = 60;
+const REFRESH_SECONDS = 30;
 
 export default class HijriExtension extends Extension {
     enable() {

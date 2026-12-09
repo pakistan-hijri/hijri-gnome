@@ -16,7 +16,7 @@ test('unknown stored values normalize to documented defaults', () => {
     assert.equal(normalizeConvention('noon'), 'after-maghrib');
     assert.equal(normalizeTimeFormat('clock'), '12h');
     assert.equal(normalizePanelBox('bottom'), 'right');
-    assert.equal(normalizePanelContent('nothing'), 'next');
+    assert.equal(normalizePanelContent('nothing'), 'current-next');
 });
 
 test('known values pass through', () => {
@@ -25,4 +25,6 @@ test('known values pass through', () => {
     assert.equal(normalizeConvention('midnight'), 'midnight');
     assert.equal(normalizePanelBox('center'), 'center');
     assert.equal(normalizePanelContent('both'), 'both');
+    assert.equal(normalizePanelContent('next'), 'next');
+    assert.equal(normalizePanelContent('current'), 'current');
 });

@@ -14,12 +14,37 @@ const view = {
         monthName: { en: 'Jumada al-Thani', ur: 'جمادی الثانی' },
         confidence: 'confirmed',
     },
+    current: { id: 'asr', label: 'Asr', at: '2026-12-06T16:09:00+05:00' },
     next: { id: 'maghrib', label: 'Maghrib', at: '2026-12-06T17:45:00+05:00', minutes: 86 },
 };
 
 test('formatTime honours 12h and 24h', () => {
     assert.equal(formatTime('2026-12-06T17:45:00+05:00', '24h'), '17:45');
     assert.equal(formatTime('2026-12-06T17:45:00+05:00', '12h'), '5:45 PM');
+});
+
+test('panelLabel shows current prayer, with optional next prayer and countdown', () => {
+    const now = new Date('2026-12-06T16:19:00+05:00');
+    const options = { view, format: '12h', countdown: true, now };
+    const cases = [
+        ['current alone', { content: 'current' }, 'Asr'],
+        ['current and upcoming', { content: 'current-next' }, 'Asr · Maghrib in 1h 26m'],
+        ['countdown off', { content: 'current-next', countdown: false }, 'Asr · Maghrib 5:45 PM'],
+        ['next unavailable', { content: 'current-next', view: { ...view, next: null } }, 'Asr'],
+        [
+            'after sunrise',
+            { content: 'current', view: { ...view, current: { id: 'sunrise' } } },
+            'Between prayers',
+        ],
+        [
+            'Hijri unavailable',
+            { content: 'current-next', view: { ...view, hijri: null } },
+            'Asr · Maghrib in 1h 26m',
+        ],
+    ];
+    for (const [name, input, expected] of cases)
+        assert.equal(panelLabel({ ...options, ...input }), expected, name);
+    assert.match(panelTooltip(options), /Current prayer: Asr\nNext: Maghrib 5:45 PM/);
 });
 
 test('formatCountdown compacts durations', () => {

@@ -13,7 +13,7 @@ export const DEFAULT_BASE_URL = 'https://pakistan-hijri.github.io/hijri-api';
 export const CONVENTIONS = ['after-maghrib', 'midnight'];
 export const TIME_FORMATS = ['12h', '24h'];
 export const PANEL_BOXES = ['left', 'center', 'right'];
-export const PANEL_CONTENTS = ['date', 'next', 'both'];
+export const PANEL_CONTENTS = ['current-next', 'current', 'next', 'date', 'both'];
 
 export const DEFAULTS = {
     city: 'karachi',
@@ -25,7 +25,7 @@ export const DEFAULTS = {
     'panel-enabled': false,
     'panel-box': 'right',
     'panel-position': 0,
-    'panel-content': 'next',
+    'panel-content': 'current-next',
     'panel-show-icon': true,
     'panel-countdown': true,
 };

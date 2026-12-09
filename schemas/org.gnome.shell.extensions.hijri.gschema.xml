@@ -53,7 +53,7 @@
     <key name="panel-enabled" type="b">
       <default>false</default>
       <summary>Show the top-bar indicator</summary>
-      <description>Show the Hijri date and next prayer in the top bar.</description>
+      <description>Show prayer status or the Hijri date in the top bar.</description>
     </key>
 
     <key name="panel-box" type="s">
@@ -69,10 +69,11 @@
     </key>
 
     <key name="panel-content" type="s">
-      <default>'next'</default>
+      <default>'current-next'</default>
       <summary>Indicator content</summary>
       <description>
-        What the indicator shows: date, next prayer, or both.
+        What the indicator shows: current and next prayer, current prayer,
+        next prayer, Hijri date, or date and next prayer.
       </description>
     </key>
 

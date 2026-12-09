@@ -21,8 +21,9 @@ prayer method, and it surfaces the API's confidence level honestly.
 - **Clock-menu dates.** Today's Gregorian and Hijri dates share the heading.
   The events card shows both calendars when it displays an explicit date.
 - **Top-bar indicator, independent of the clock.** Choose left, centre, or
-  right; choose its position; show the Hijri date, the next prayer with a
-  countdown, or both. Click it for today's full prayer list.
+  right and choose its position. Show the current prayer, the next prayer,
+  both prayers, or a Hijri date mode. Click it for today's full prayer list
+  and, during Ramadan, Sehri and Iftar.
 - **Follows your theme.** Layout only in CSS; colours inherit from the shell
   theme and your accent so it matches light, dark, and custom themes.
 - **Maghrib-aware.** The Islamic day advances at Maghrib by default, or at
@@ -71,17 +72,17 @@ top-bar indicator, open
 **Preferences** from the Extensions app or the indicator's own menu, then turn on
 **Show indicator**.
 
-| Preference            | What it does                                               |
-| --------------------- | ---------------------------------------------------------- |
-| City                  | Karachi, Lahore, Peshawar, or Quetta — drives prayer times |
-| Prayer profile        | Sunni (Hanafi), Sunni (earlier Asr), or Shia (Jafari)      |
-| Hijri calendar        | Annotate the clock-menu calendar                           |
-| Day changes           | After Maghrib (Islamic day) or at midnight (civil day)     |
-| Show indicator        | Add the top-bar indicator                                  |
-| Show                  | Hijri date, next prayer, or both                           |
-| Panel box / Position  | Where the indicator sits                                   |
-| Time format           | 12-hour or 24-hour                                         |
-| Show icon / countdown | Indicator refinements                                      |
+| Preference            | What it does                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| City                  | Karachi, Lahore, Peshawar, or Quetta — drives prayer times                            |
+| Prayer profile        | Sunni (Hanafi), Sunni (earlier Asr), or Shia (Jafari)                                 |
+| Hijri calendar        | Annotate the clock-menu calendar                                                      |
+| Day changes           | After Maghrib (Islamic day) or at midnight (civil day)                                |
+| Show indicator        | Add the top-bar indicator                                                             |
+| Show                  | Current and next prayer, current only, next only, Hijri date, or date and next prayer |
+| Panel box / Position  | Where the indicator sits                                                              |
+| Time format           | 12-hour or 24-hour                                                                    |
+| Show icon / countdown | Optional icon and time remaining until the next prayer                                |
 
 ## Accuracy
 

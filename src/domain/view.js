@@ -2,12 +2,13 @@
  * Compose the resolved "today" and panel view models from already-loaded data.
  * Pure: the clock, settings, calendar day, and prayer day are all injected.
  */
-import { nextEventOnDay, orderedEvents, sehriIftar } from './schedule.js';
+import { orderedEvents, prayerStatus, sehriIftar } from './schedule.js';
 
-/** Assemble the full today view used by the details row and the panel menu. */
+/** Assemble the panel view from the civil prayer day and displayed Hijri date. */
 export function buildTodayView({
     now,
     hijri,
+    civilHijri = hijri,
     prayer,
     meta,
     city,
@@ -15,27 +16,21 @@ export function buildTodayView({
     convention,
     afterMaghrib,
 }) {
-    const ramadan = hijri.month === 9;
-    const events = orderedEvents(prayer, meta, ramadan);
-    const next = nextEventOnDay(now, prayer, meta, ramadan);
+    const ramadan = civilHijri?.month === 9;
+    const prayers = orderedEvents(prayer);
 
     return {
         city,
+        cityName: meta.cityName ?? city,
         profile,
+        profileLabel: meta.profileLabel ?? profile,
         ramadan,
         afterMaghrib,
         convention,
-        hijri: {
-            date: hijri.hijri,
-            day: hijri.day,
-            month: hijri.month,
-            year: hijri.year,
-            monthName: hijri.monthName,
-            confidence: hijri.confidence,
-        },
-        prayers: events,
-        sehriIftar: sehriIftar(prayer, meta, hijri.month),
-        next,
+        hijri: hijri && { ...hijri, date: hijri.hijri },
+        prayers,
+        sehriIftar: sehriIftar(prayer, meta, civilHijri?.month),
+        ...prayerStatus(now, prayers),
     };
 }
 

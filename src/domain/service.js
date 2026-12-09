@@ -9,7 +9,7 @@
 import { Emitter } from '../lib/emitter.js';
 import { addDays, gregorianYear, resolveDisplayDate, todayInPakistan } from '../domain/date.js';
 import { buildTodayView } from '../domain/view.js';
-import { nextEventOnDay } from '../domain/schedule.js';
+import { orderedEvents, prayerStatus } from '../domain/schedule.js';
 
 export class HijriService {
     /**
@@ -80,41 +80,34 @@ export class HijriService {
             maghrib: civilPrayer.day.times.maghrib,
         });
 
-        const [hijri, prayer] = await Promise.all([
-            this._api.calendarDay(displayDate),
-            this._api.prayerDay(city, profile, displayDate),
+        // The Hijri heading can advance at Maghrib while prayers still use the
+        // published timetable for the current civil day.
+        const civilHijriRequest = this._api.calendarDay(civilDate).catch(() => null);
+        const [hijri, civilHijri] = await Promise.all([
+            civilDate === displayDate
+                ? civilHijriRequest
+                : this._api.calendarDay(displayDate).catch(() => null),
+            civilHijriRequest,
         ]);
 
         const view = buildTodayView({
             now,
             hijri,
-            prayer: prayer.day,
-            meta: prayer.meta,
+            civilHijri,
+            prayer: civilPrayer.day,
+            meta: civilPrayer.meta,
             city,
             profile,
             convention,
             afterMaghrib,
         });
 
-        // After the last prayer of the day, the next event is tomorrow's Fajr.
-        if (view.next === null) {
-            const tomorrowDate = addDays(displayDate, 1);
-            try {
-                const [tomorrowHijri, tomorrowPrayer] = await Promise.all([
-                    this._api.calendarDay(tomorrowDate),
-                    this._api.prayerDay(city, profile, tomorrowDate),
-                ]);
-                view.next = nextEventOnDay(
-                    now,
-                    tomorrowPrayer.day,
-                    tomorrowPrayer.meta,
-                    tomorrowHijri.month === 9,
-                );
-                if (view.next !== null) view.next = { ...view.next, tomorrow: true };
-            } catch {
-                // Beyond published data; the panel simply shows no countdown.
-            }
-        }
+        if (view.current === null)
+            view.current = (
+                await this._statusOn(now, city, profile, addDays(civilDate, -1))
+            ).current;
+        if (view.next === null)
+            view.next = (await this._statusOn(now, city, profile, addDays(civilDate, 1))).next;
 
         return {
             ...view,
@@ -123,6 +116,15 @@ export class HijriService {
             tomorrowDate: addDays(displayDate, 1),
             gregorianYear: gregorianYear(displayDate),
         };
+    }
+
+    async _statusOn(now, city, profile, date) {
+        try {
+            const { day } = await this._api.prayerDay(city, profile, date);
+            return prayerStatus(now, orderedEvents(day));
+        } catch {
+            return { current: null, next: null };
+        }
     }
 
     /** Destroy listeners; called when the extension is disabled. */

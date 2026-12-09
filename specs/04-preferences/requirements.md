@@ -57,7 +57,8 @@ Requirement IDs use `PRF-<AREA>-<n>`.
 ### 3.4 Panel group
 
 - **PRF-PAN-1** — A `SwitchRow` SHALL enable or disable the top-bar indicator.
-- **PRF-PAN-2** — A `ComboRow` SHALL choose content: date, next prayer, or both.
+- **PRF-PAN-2** — A `ComboRow` SHALL choose current and next prayer, current
+  prayer, next prayer, Hijri date, or date and next prayer.
 - **PRF-PAN-3** — A `ComboRow` SHALL choose the panel box; a `SpinRow` SHALL
   choose the position.
 - **PRF-PAN-4** — A `SwitchRow` SHALL toggle the icon and another the

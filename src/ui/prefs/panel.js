@@ -9,6 +9,8 @@ import { PANEL_BOXES, PANEL_CONTENTS } from '../../config/schema.js';
 import { indexOfValue } from './choices.js';
 
 const CONTENT_LABELS = {
+    'current-next': 'Current and next prayer',
+    current: 'Current prayer',
     date: 'Hijri date',
     next: 'Next prayer',
     both: 'Date and next prayer',

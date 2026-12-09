@@ -21,61 +21,49 @@ or two `St.Label`s. Only meaningful fragments are added, so the fallback for
 
 ## 2. Refresh loop
 
-A single `GLib.timeout_add_seconds(PRIORITY_DEFAULT, 30, tick)` recomputes the
-countdown from the already-loaded data and updates label text. A `WallClock`
-`notify::clock` connection gives a precise minute boundary for the date change.
-Both are removed in `destroy()`. Because prayer files are memoized, the tick does
-no I/O; a year rollover triggers one fetch, guarded by an in-flight flag.
+A single 30-second timer updates the current prayer, next prayer, and
+countdown. Prayer year files are memoized by the client. The resolver uses
+today's timetable and checks the adjacent day when needed around midnight.
 
-## 3. Resolution
+## 3. Prayer status
 
-`resolvePanelView({ now, settings, calendar, prayer })` is pure and returns:
+The civil day in Pakistan selects the prayer timetable. The configured
+Maghrib or midnight rollover selects the Hijri date separately. This keeps
+Maghrib and Isha on the civil schedule during the evening, even after the
+Hijri date advances. Before Fajr, use the previous day's published Isha when
+available. Sunrise ends the Fajr slot, so the indicator reads “Between
+prayers” until Dhuhr. The next prayer skips sunrise.
 
-```js
-{
-  hijri: { day, month, year, monthName, confidence } | null,
-  next: { id, label, at, minutes, isTomorrow } | null,
-  ramadan: boolean,
-  ok: boolean,
-}
-```
-
-It reuses `resolveDisplayDate` for the Hijri date and `nextEvent` for the
-countdown, so the indicator and the CLI agree. The label formatter in
-`src/render/panel.js` turns the view into the short string.
+Ramadan fasting times use the civil day's Hijri month. Sehri and Iftar keep
+their published offsets and appear in the menu beside the regular prayer
+schedule.
 
 ## 4. Label formats
 
-| Content          | Label                       |
-| ---------------- | --------------------------- |
-| date             | `2 Jumada II`               |
-| next             | `Maghrib 5:45 PM`           |
-| next + countdown | `Maghrib 5:45 PM · 1h 26m`  |
-| both             | `2 Jumada II · Asr 4:09 PM` |
-| Ramadan next     | `Iftar 5:45 PM · 12m`       |
+| Setting                         | Label                           |
+| ------------------------------- | ------------------------------- |
+| Current and next, countdown on  | `Asr · Maghrib in 1h 26m`       |
+| Current and next, countdown off | `Asr · Maghrib 5:45 PM`         |
+| Current prayer                  | `Asr`                           |
+| Next prayer, countdown on       | `Maghrib 5:45 PM · 1h 26m`      |
+| Hijri date                      | `2 Jumada II`                   |
+| Date and next prayer            | `2 Jumada II · Maghrib 5:45 PM` |
 
-The separator is a middle dot; the countdown is omitted when more than 12 hours
-away to avoid noise, controlled by a setting.
+Current and next prayer is the default. Existing stored display preferences
+keep their values. The countdown switch applies wherever the next prayer
+appears, and countdowns beyond 12 hours use the scheduled start time.
 
 ## 5. Menu
 
-```
-  Hijri
-  2 Jumada al-Thani 1448
-  Karachi · Sunni (Hanafi)
-  ─────────────────────
-  Fajr      5:28 AM
-  Sunrise   6:47 AM
-  Dhuhr    12:16 PM
-  Asr       4:09 PM   ▸ next
-  Maghrib   5:45 PM
-  Isha      7:04 PM
-  ─────────────────────
-  Preferences…
-```
+The panel uses a compact label, with the timetable available on click. The
+menu shows the Hijri date, location, a current and next prayer summary, and
+the civil day's timetable. Matching prayer rows are bold and carry “Now”
+or “Next”. If the current or next prayer belongs to an adjacent day, the
+summary still names it. Sehri and Iftar appear at the end of the timetable
+during Ramadan.
 
-Rows are non-reactive `St.BoxLayout`s inside `PopupMenu.PopupMenuItem` variants;
-the "Preferences…" item calls `extension.openPreferences()`.
+Rows use native GNOME popup menu items. The Preferences entry calls
+`extension.openPreferences()`.
 
 ## 6. Placement
 
@@ -104,18 +92,17 @@ enough to stop it looking pinched without changing the indicator's footprint.
 
 ## 7. Testing strategy
 
-- `test/domain/schedule.test.js`: next-event ordering, countdown rounding,
-  Ramadan labels, tomorrow fallback.
-- `test/render/panel.test.js`: label formatting for every content mode and time
-  format.
-- Headless smoke: indicator added when enabled, removed on disable, label
-  non-empty when data is available.
+- `test/schedule.test.js` covers prayer boundaries, the sunrise gap, Ramadan
+  offsets, and service resolution across Maghrib and midnight.
+- `test/panel.test.js` covers panel content modes, time formats, and countdown
+  formatting.
+- Headless verification checks the panel label and timetable in GNOME Shell.
 
 ## 8. Open decisions
 
 - **OD-03-1 — Countdown cadence.** _Resolved:_ 30-second tick; the label shows
   minutes so a 30-second cadence keeps it accurate without busy-waiting.
 - **OD-03-2 — Countdown threshold.** _Resolved:_ hide beyond 12 hours by
-  default; settings can keep it always on.
-- **OD-03-3 — Menu scope.** _Resolved:_ the six prayers, the date, the city and
-  profile, and a Preferences entry. No alarm controls in this milestone.
+  default, and allow the countdown to be disabled.
+- **OD-03-3 — Menu scope.** _Resolved:_ the timetable, prayer status, location,
+  Hijri date, and Preferences. Ramadan fasting times appear when available.
