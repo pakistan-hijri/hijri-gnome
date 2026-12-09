@@ -16,6 +16,7 @@ cp "$ROOT/schemas/org.gnome.shell.extensions.hijri.gschema.xml" "$STAGE/schemas/
 
 (
     cd "$STAGE"
+    glib-compile-schemas schemas
     gnome-extensions pack --force \
         --extra-source=src \
         --schema=schemas/org.gnome.shell.extensions.hijri.gschema.xml \

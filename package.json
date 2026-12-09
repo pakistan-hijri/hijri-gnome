@@ -24,6 +24,7 @@
     "schema:check": "glib-compile-schemas --strict --dry-run schemas/",
     "smoke": "bash scripts/smoke.sh",
     "pack": "bash scripts/pack.sh",
+    "install:local": "bash scripts/pack.sh && gnome-extensions install --force build/hijri@pakistan-hijri.shell-extension.zip",
     "check": "npm run lint:js && npm run schema:check && npm test"
   },
   "devDependencies": {
