@@ -4,38 +4,6 @@
  * values. Secondary text uses actor opacity set in code, not raw colours.
  */
 
-/* Clock-menu details row -------------------------------------------------------------- */
-
-/* `.events-button` gives the row the shell's native card background, radius, and
- * padding so it matches the events, clocks, and weather sections. */
-.hijri-details-button {
-    spacing: 4px;
-}
-
-.hijri-details-header {
-    spacing: 12px;
-}
-
-.hijri-details-title {
-    font-weight: bold;
-}
-
-.hijri-details-date {
-    font-weight: bold;
-}
-
-.hijri-details-urdu {
-    font-size: 0.95em;
-}
-
-.hijri-details-meta {
-    font-size: 0.92em;
-}
-
-.hijri-details-notice {
-    font-size: 0.9em;
-}
-
 /* Panel indicator --------------------------------------------------------------------- */
 
 .hijri-panel-box {

@@ -18,12 +18,14 @@ export class CalendarPatch {
      * @param {object} options.api - HijriApi
      * @param {() => Date} [options.now]
      * @param {() => void} [options.onMonthChange]
+     * @param {() => void} [options.onUpdate]
      */
-    constructor({ calendar, api, now = () => new Date(), onMonthChange }) {
+    constructor({ calendar, api, now = () => new Date(), onMonthChange, onUpdate }) {
         this._calendar = calendar;
         this._api = api;
         this._now = now;
         this._onMonthChange = onMonthChange;
+        this._onUpdateCallback = onUpdate;
         this._plan = null;
         this._originalDayLabels = new WeakMap();
         this._baseLabel = '';
@@ -78,6 +80,9 @@ export class CalendarPatch {
             if (this._destroyed || generation !== this._generation) return;
             this._plan = plan;
             this._apply();
+            // The plan arrives after the first update, so the date labels are
+            // repainted here rather than only on the shell's next update.
+            this._onUpdateCallback?.();
         });
     }
 
@@ -109,6 +114,7 @@ export class CalendarPatch {
         this._captureBaseLabel();
         this._maybeRefreshForMonth();
         this._apply();
+        this._onUpdateCallback?.();
     }
 
     _captureBaseLabel() {

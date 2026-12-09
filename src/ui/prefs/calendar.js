@@ -1,6 +1,6 @@
 /**
- * Calendar preferences: toggle the Hijri annotation and details row, and choose
- * the day-boundary convention.
+ * Calendar preferences: toggle the Hijri annotation and choose the day-boundary
+ * convention.
  */
 import Adw from 'gi://Adw?version=1';
 import Gtk from 'gi://Gtk?version=4.0';
@@ -25,13 +25,6 @@ export function buildCalendarGroup(settings) {
     });
     settings.bind('calendar-enabled', annotate, 'active', 0);
     group.add(annotate);
-
-    const detailsRow = new Adw.SwitchRow({
-        title: 'Hijri details row',
-        subtitle: 'Show today\u2019s Hijri date and Ramadan Sehri/Iftar in the clock menu',
-    });
-    settings.bind('details-row-enabled', detailsRow, 'active', 0);
-    group.add(detailsRow);
 
     const convention = new Adw.ComboRow({
         title: 'Day changes',

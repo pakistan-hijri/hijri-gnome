@@ -53,10 +53,6 @@ export class SettingsStore {
         return this._settings.get_boolean('calendar-enabled');
     }
 
-    get detailsRowEnabled() {
-        return this._settings.get_boolean('details-row-enabled');
-    }
-
     get panelEnabled() {
         return this._settings.get_boolean('panel-enabled');
     }

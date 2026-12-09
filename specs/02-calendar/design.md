@@ -12,60 +12,35 @@ The shell's `Calendar` (`resource:///org/gnome/shell/ui/calendar.js`) builds a
 `_rebuildCalendar()` with a `label` and stored in `this._buttons`. `_update()`
 re-runs on navigation and data changes.
 
-Two observations drove the design, confirmed against shell 45–50 and in a
-headless shell:
+GNOME Shell applies the day button's theme to its direct `Clutter.Text`
+child. Add a smaller second line to that same text actor using Pango markup.
+This keeps both numbers in the shell's foreground colour, including today,
+selected days, and days from adjacent months. The button and its native size
+are preserved.
 
-1. `Calendar._buttons` is a stable array of day buttons, each carrying the
-   `_date` it represents.
-2. Each button's child is a `Clutter.Text`; setting the button's `child`
-   property to a `St.BoxLayout` is accepted and renders correctly.
+Attach the decoration as soon as month data is available, including while the
+menu is closed. The calendar's mapped notification can fire before its day
+buttons map, so using it to add day numbers can miss the entire first open.
 
-So the extension decorates in place:
+### 1.1 Coexisting with month animations
 
-- Wrap each button's label in a vertical `St.BoxLayout` with the original label
-  first and a small dimmed Hijri label second.
-- Hook `_update` and `_rebuildCalendar` so decoration re-applies after the
-  shell rebuilds cells and after month changes.
+Use the shell's `InjectionManager` to decorate after the current `_update` and
+`_rebuildCalendar` methods. This allows other extensions, including Sanket, to
+wrap those methods as well. GNOME Shell rebases the extensions in enable order
+when one of them is disabled.
 
-The extension does **not** subclass or replace `Calendar`, which keeps the
-event source, keyboard navigation, and theming intact.
+Clip painting to the calendar allocation while Hijri decoration is active.
+That contains the horizontal translations of day buttons during Sanket's
+month animation. Restore the original clip setting on disable.
 
 ## 2. Decoration algorithm
 
-```
-decorate(calendar):
-  plan = buildHijriMonth(current Gregorian year, month)
-  for each button in calendar._buttons:
-      date = format(button._date)
-      hijri = plan.days.get(date)
-      if button._hijriBox is undefined:
-          child = button.get_child()          # Clutter.Text
-          box = new St.BoxLayout(VERTICAL, centered)
-          box.add_child(child)
-          hijriLabel = new St.Label({ style_class: 'hijri-cell-day' })
-          box.add_child(hijriLabel)
-          button.set_child(box)
-          button._hijriOrig = child; button._hijriBox = box; button._hijriLabel = hijriLabel
-      hijriLabel.text = hijri ? String(hijri.day) : ''
-      hijriLabel.visible = hijri != null
-      button.add_style_class_name('hijri-cell')
-      if hijri: button.add_style_class_name('hijri-cell-has-day')
-  calendar._hijriPlan = plan
-```
-
-`_update` hook:
-
-```
-const orig = calendar._update;
-calendar._update = function (...args) {
-    orig.apply(this, args);
-    extension.decorateCalendar(this);
-};
-```
-
-`_rebuildCalendar` creates fresh buttons, so `_update` (called right after)
-re-wraps any un-wrapped buttons. The check `if (button._hijriBox === undefined)`
-makes the pass idempotent.
+Look up each button's civil date in the displayed month's plan. Save the
+original text when first decorating a covered date, then set Pango markup
+containing the original day and the smaller Hijri day. Each update uses that
+saved Gregorian text so repeated updates leave exactly two lines. If a
+decorated cell becomes uncovered, or the extension is disabled, restore its
+original text.
 
 ## 3. Header
 
@@ -80,34 +55,28 @@ December 2026
 
 The extension stores the shell's original text and re-applies decoration after
 `_update`, which sets the label text. When a month touches two Hijri months the
-first line names both.
+Hijri line names both.
 
 ## 4. Today marker
 
-The shell marks today from its own clock. The extension's Hijri number uses the
-display date from `resolveDisplayDate`, so after Maghrib on a given civil day
-the extension shows the next Islamic day's number while the shell still
-highlights the civil day. The requirement is explicit: the Hijri numbers are
-authoritative for the Islamic date; the shell's highlight is unchanged. The
-details row always states the resolved Hijri date in words, so there is no
-ambiguity.
+The shell highlights its own civil date. Each Gregorian cell and the
+clock-menu heading use the published calendar mapping for their civil date.
 
-## 5. Details row
+## 5. Clock-menu dates
 
-Inserted into `dateMenu._displaysSection.child` (the `datemenu-displays-box`),
-above the events section, as a non-reactive `St.BoxLayout` styled like
-`events-button`/`world-clocks-button`:
+The clock-menu heading shows today's Gregorian and Hijri dates on separate
+lines in the shell's date label. They use the same font size and weight. The
+heading keeps today's date while the calendar shows another month.
 
-```
-Hijri
-2 Jumada al-Thani 1448                      جمادی الثانی
-Confirmed
-[Ramadan: Sehri 5:28 AM · Iftar 5:45 PM]
-```
+The events title follows the selected date. When GNOME displays a Gregorian
+date, append the Hijri date with a middle dot, as in `December 12 · 1 Rajab`.
+Include the Hijri year when the Gregorian date is from another year, and
+allow the dates to wrap if they exceed the card width. The localized relative
+titles `Today`, `Yesterday`, and `Tomorrow` stand alone.
 
-It updates on each data/settings change. It is always visible when enabled,
-including before any events exist, so the clock menu consistently shows the
-Hijri date.
+`EventsDateHijri` reuses the shell's labels within the existing layout. It
+repaints them after the shell writes to them on selection change and menu open,
+and restores the original text and line layout on disable.
 
 ## 6. Version tolerance
 
@@ -116,37 +85,24 @@ Hijri date.
 | `_buttons`         | yes | yes   | enumerate cells               |
 | `_monthLabel`      | yes | yes   | header markup                 |
 | `_rebuildCalendar` | yes | yes   | re-hook after weekdate change |
-| `_displaysSection` | yes | yes   | details row host              |
+| `_dateLabel`       | yes | yes   | today’s date label            |
+| `_title`           | yes | yes   | events date label             |
 
 The extension reads these defensively; a missing symbol logs once and disables
 that feature rather than throwing.
 
-## 7. Stylesheet
+## 7. Sizing
 
-```css
-.hijri-cell {
-  padding: 0;
-}
-.hijri-cell .hijri-cell-day {
-  font-size: 0.7em;
-  font-weight: normal;
-}
-.hijri-cell.hijri-cell-has-day .hijri-cell-day {
-  color: rgba(255, 255, 255, 0.65);
-}
-```
-
-Colours are expressed with alpha over the theme's foreground so they follow
-light and dark variants. The extension does not set a background on the cell, so
-the shell's `calendar-today` accent background remains intact.
+Each day uses its existing button size and text alignment. Only the Hijri
+line's font size and weight are set in the markup.
 
 ## 8. Testing strategy
 
-- `test/domain/calendar.test.js` covers the model; the decoration itself is
-  validated by the headless smoke test: after enable + menu open, `_buttons`
-  all carry `_hijriBox`, and a sample cell's Hijri label text equals the model.
-- `disable()` restores children; asserted in the smoke test by re-reading a
-  button's child type.
+- The calendar unit tests cover the month plan.
+- The headless smoke test opens the clock menu with fixture data, checks the
+  two-line day label before any navigation, and repeats the check after a
+  month change. It verifies that the grid clips translated day buttons and
+  that unmounting restores the labels and the original clipping setting.
 
 ## 9. Open decisions
 
@@ -155,5 +111,4 @@ the shell's `calendar-today` accent background remains intact.
   numbers side by side.
 - **OD-02-2 — Month straddling.** _Resolved:_ show both Hijri month names.
 - **OD-02-3 — Shell highlight divergence after Maghrib.** _Resolved:_ leave the
-  shell highlight; the Hijri numbers and the details row carry the Islamic
-  date. Changing the shell's `sameDay` would fight other extensions.
+  shell highlight and annotate each cell using its own civil date.

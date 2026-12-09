@@ -5,10 +5,8 @@
       CAL-HDR-1..3, CAL-NFR-1..3
 - [x] `src/domain/calendar.js`: consume `buildHijriMonth` for the displayed
       Gregorian month. — CAL-DEC-2..4
-- [x] `src/ui/hijriSection.js`: details row with date, month names, confidence,
-      Ramadan Sehri/Iftar. — CAL-DET-1..3
-- [x] Settings keys `calendar-enabled`, `details-row-enabled`. — CAL-CFG-1
-- [x] `stylesheet.css`: cell and details-row styling using theme colors. —
-      CAL-NFR-1
+- [x] `src/ui/eventsDateHijri.js`: decorate the native date labels. — CAL-DET-1..3
+- [x] Setting key `calendar-enabled`. — CAL-CFG-1
+- [x] Use native theme colors in the day cells. — CAL-NFR-1
 - [x] Headless smoke asserts decoration applied and `disable()` restores. —
       CAL-NFR-2

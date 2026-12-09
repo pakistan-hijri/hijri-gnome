@@ -3,7 +3,7 @@
 - [x] `prefs.js`: `ExtensionPreferences.fillPreferencesWindow`. — PRF-WIN-1..3
 - [x] `src/ui/prefs/location.js`: city and profile `ComboRow`s, disclaimer. —
       PRF-LOC-1..3
-- [x] `src/ui/prefs/calendar.js`: calendar/row switches and convention. —
+- [x] `src/ui/prefs/calendar.js`: calendar switch and convention. —
       PRF-CAL-1..3
 - [x] `src/ui/prefs/panel.js`: enable, content, box, position, icon, countdown.
       — PRF-PAN-1..4

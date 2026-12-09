@@ -18,8 +18,8 @@ prayer method, and it surfaces the API's confidence level honestly.
   header (both names when a Gregorian month straddles two Hijri months) and the
   Hijri day beneath each Gregorian day, in the same circular cell the shell
   already draws.
-- **Hijri details row.** Today's Hijri date in English and Urdu, the confidence
-  level, and Sehri/Iftar times during Ramadan.
+- **Clock-menu dates.** Today's Gregorian and Hijri dates share the heading.
+  The events card shows both calendars when it displays an explicit date.
 - **Top-bar indicator, independent of the clock.** Choose left, centre, or
   right; choose its position; show the Hijri date, the next prayer with a
   countdown, or both. Click it for today's full prayer list.
@@ -66,8 +66,8 @@ used for lint and unit tests.
 
 ## Using it
 
-Open the clock menu to see the Hijri month and day inside the calendar. The
-details row sits under the calendar. To add the top-bar indicator, open
+Open the clock menu to see the Hijri date and the annotated calendar. To add the
+top-bar indicator, open
 **Preferences** from the Extensions app or the indicator's own menu, then turn on
 **Show indicator**.
 
@@ -76,7 +76,6 @@ details row sits under the calendar. To add the top-bar indicator, open
 | City                  | Karachi, Lahore, Peshawar, or Quetta — drives prayer times |
 | Prayer profile        | Sunni (Hanafi), Sunni (earlier Asr), or Shia (Jafari)      |
 | Hijri calendar        | Annotate the clock-menu calendar                           |
-| Hijri details row     | Show today's Hijri date and Ramadan times                  |
 | Day changes           | After Maghrib (Islamic day) or at midnight (civil day)     |
 | Show indicator        | Add the top-bar indicator                                  |
 | Show                  | Hijri date, next prayer, or both                           |

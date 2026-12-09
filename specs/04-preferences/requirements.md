@@ -49,7 +49,8 @@ Requirement IDs use `PRF-<AREA>-<n>`.
 
 - **PRF-CAL-1** — A `SwitchRow` SHALL enable or disable the Hijri annotation in
   the clock-menu calendar.
-- **PRF-CAL-2** — A `SwitchRow` SHALL enable or disable the Hijri details row.
+- **PRF-CAL-2** — The calendar switch SHALL also control Hijri date labels in
+  the clock menu.
 - **PRF-CAL-3** — A `ComboRow` SHALL choose the day-boundary convention:
   "After Maghrib (Islamic day)" or "At midnight".
 

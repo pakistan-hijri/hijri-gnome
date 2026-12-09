@@ -113,7 +113,7 @@ src/
   ui/
     panelIndicator.js    optional top-bar indicator
     calendarPatch.js     decorate the clock-menu calendar in place
-    hijriSection.js      Hijri row in the clock menu displays column
+    eventsDateHijri.js   Hijri dates in the native clock-menu labels
   lib/
     emitter.js           minimal typed event emitter
     settings.js          Gio.Settings wrapper with change signals

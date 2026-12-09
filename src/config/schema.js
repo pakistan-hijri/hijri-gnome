@@ -22,7 +22,6 @@ export const DEFAULTS = {
     'time-format': '12h',
     'api-base-url': DEFAULT_BASE_URL,
     'calendar-enabled': true,
-    'details-row-enabled': true,
     'panel-enabled': false,
     'panel-box': 'right',
     'panel-position': 0,

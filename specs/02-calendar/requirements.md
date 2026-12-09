@@ -4,8 +4,7 @@
 
 Integrate the Hijri calendar into the GNOME clock menu by decorating the shell's
 own calendar in place: a Hijri month name in the header, a Hijri day number in
-each Gregorian cell, a today marker that respects the Maghrib convention, and an
-optional Hijri details row in the clock menu.
+each Gregorian cell, and Hijri dates in the existing clock-menu headings.
 
 ## 2. Scope
 
@@ -14,10 +13,9 @@ optional Hijri details row in the clock menu.
 - Decorate `Main.panel.statusArea.dateMenu._calendar` without replacing it.
 - Hijri header line under the Gregorian month label.
 - Hijri day number beneath the Gregorian number in each day cell.
-- Today highlight consistent with the Maghrib convention.
+- Keep the native today highlight on the current civil date.
 - Reaction to month navigation and to new data.
-- A Hijri details row in the clock menu's displays column (today's Hijri date,
-  confidence, Ramadan note).
+- Hijri dates alongside the dates in the clock menu's existing heading and events title.
 
 **Out of scope**
 
@@ -52,25 +50,22 @@ Requirement IDs use `CAL-<AREA>-<n>`.
 
 ### 3.3 Today marker
 
-- **CAL-TOD-1** — The cell marked as today SHALL correspond to the display date
-  resolved with the configured convention.
-- **CAL-TOD-2** — When the convention is after-Maghrib and the current instant
-  is past Maghrib, the Hijri number shown for "today" SHALL be the advanced
-  day, matching the shell's own today highlight only when they coincide.
+- **CAL-TOD-1** — The calendar SHALL retain the shell's civil-date highlight.
+- **CAL-TOD-2** — The highlighted day's Hijri number SHALL use the published
+  mapping for that civil date.
 
-### 3.4 Details row
+### 3.4 Clock-menu date labels
 
-- **CAL-DET-1** — When enabled, the clock menu SHALL show a Hijri details row
-  with today's Hijri date, the month name in English and Urdu, and the
-  confidence label.
-- **CAL-DET-2** — During Ramadan the row SHALL show Sehri and Iftar times for
-  the selected city and profile.
-- **CAL-DET-3** — The row SHALL hide gracefully when data is unavailable.
+- **CAL-DET-1** — The heading SHALL show today's Gregorian and Hijri dates on
+  separate lines with the same typography.
+- **CAL-DET-2** — The events title SHALL include the selected Hijri date when
+  the Gregorian date is written out. Relative titles SHALL stand alone.
+- **CAL-DET-3** — Labels SHALL omit the Hijri date when coverage is unavailable.
 
 ### 3.5 Configuration touchpoints
 
-- **CAL-CFG-1** — Settings SHALL control whether the calendar decoration and the
-  details row are each enabled.
+- **CAL-CFG-1** — The calendar setting SHALL control the cell annotations and
+  clock-menu date labels.
 
 ## 4. Non-functional requirements
 

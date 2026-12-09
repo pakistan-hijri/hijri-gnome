@@ -50,15 +50,6 @@
       </description>
     </key>
 
-    <key name="details-row-enabled" type="b">
-      <default>true</default>
-      <summary>Show the Hijri details row</summary>
-      <description>
-        Show today's Hijri date, confidence, and Ramadan Sehri/Iftar in the
-        clock menu.
-      </description>
-    </key>
-
     <key name="panel-enabled" type="b">
       <default>false</default>
       <summary>Show the top-bar indicator</summary>
