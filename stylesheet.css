@@ -6,12 +6,20 @@
 
 /* Panel indicator --------------------------------------------------------------------- */
 
-.hijri-panel-box {
-    spacing: 6px;
+/* Breathing room inside the indicator, around the icon and the prayer text.
+ * This pads the label itself rather than the panel button, so the extra space
+ * sits where the text is instead of widening the button's outer margin. */
+.hijri-panel-label {
+    padding: 0 6px;
+    font-feature-settings: 'tnum';
 }
 
-.hijri-panel-label {
-    font-feature-settings: 'tnum';
+.hijri-panel-icon {
+    margin: 0 2px;
+}
+
+.hijri-panel-box {
+    spacing: 2px;
 }
 
 /* Panel menu -------------------------------------------------------------------------- */

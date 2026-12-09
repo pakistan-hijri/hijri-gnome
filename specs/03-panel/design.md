@@ -83,6 +83,25 @@ GSettings `panel-box` (enum string: `left|center|right`) and `panel-position`
 (int, default 0). On a settings change the extension destroys and re-adds the
 indicator. `addToStatusArea` refuses a duplicate role, so removal happens first.
 
+### 6.1 Inner padding
+
+The indicator's own breathing room is applied to the label inside it, not to
+the panel button. `PanelMenu.Button` sizes from the theme lengths
+`-natural-hpadding`/`-minimum-hpadding`, which belong to the panel's overall
+layout and should stay under the user's control; widening them would push the
+indicator away from its neighbour rather than give the prayer text room.
+
+Padding the label instead keeps the extra space around the text:
+
+```css
+.hijri-panel-label {
+  padding: 0 6px;
+}
+```
+
+Because the label can be narrow (`Maghrib 5:45 PM`) a few pixels each side is
+enough to stop it looking pinched without changing the indicator's footprint.
+
 ## 7. Testing strategy
 
 - `test/domain/schedule.test.js`: next-event ordering, countdown rounding,
